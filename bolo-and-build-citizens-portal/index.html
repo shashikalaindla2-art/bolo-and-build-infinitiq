@@ -22,72 +22,84 @@
         <button type="button" class="nav-tab active" data-tab="home">Home</button>
         <button type="button" class="nav-tab" data-tab="submit">Submit Grievance</button>
         <button type="button" class="nav-tab" data-tab="track">Track &amp; Filter</button>
-        <button type="button" class="nav-tab" data-tab="departments">Civic Wings</button>
+        <button type="button" class="nav-tab" data-tab="departments">Civic Wings &amp; Datasets</button>
         <button type="button" class="nav-tab nav-tab-cta" data-tab="queue">Dispatch Queue</button>
         <button type="button" class="theme-btn" id="themeBtn" title="Switch Light or Dark Mode">Dark</button>
       </nav>
     </div>
   </header>
 
+  <div class="id-strip">
+    <div class="container id-strip-inner">
+      <div class="id-strip-group">
+        <span class="id-pill-label">Active Ticket ID:</span>
+        <strong class="id-code-highlight" id="activeIdBadge">PULSE-2026-01</strong>
+        <span class="muted small" id="activeIdMeta">Streetlights &amp; Power · Routed</span>
+        <span class="db-badge" id="storageModeBadge">DB: LocalStorage + SQLite Ready</span>
+      </div>
+      <div class="id-strip-actions">
+        <button type="button" class="btn btn-xs btn-outline" id="loadCfpbBtn">Load CFPB 2024 Data</button>
+        <button type="button" class="btn btn-xs btn-outline" id="copyActiveIdBtn">Copy ID</button>
+        <button type="button" class="btn btn-xs btn-primary" id="trackActiveIdBtn">Track ID</button>
+        <button type="button" class="btn btn-xs btn-outline" id="cycleTicketBtn">Next ID</button>
+      </div>
+    </div>
+  </div>
+
   <main class="container main-wrap">
-    <!-- ==================== HOME ==================== -->
     <section id="tab-home" class="tab-view active">
       <div class="hero-card">
         <div class="hero-grid">
           <div>
             <div class="hero-tags">
-              <span>AI Voice Listens &amp; Reads Aloud</span>
-              <span>Auto Category &amp; Urgency Triage</span>
-              <span>Offline LocalStorage Queue</span>
+              <span>CFPB 2024 Dataset Integrated</span>
+              <span>SQLite + REST API + LocalStorage</span>
+              <span>AI Voice Listens &amp; Reads</span>
             </div>
-            <h1>Speak Civic Problems.<br />Clear Doubts &amp; Route Fast.</h1>
+            <h1>Speak Civic Issues.<br />Backed by SQL &amp; Open Data.</h1>
             <p class="hero-lead">
-              A citizen-first voice grievance desk built for Team InfinitIQ. Speak or type any neighborhood issue—streetlights, water leaks, potholes, or garbage—to get spoken guidance, department routing, SLA targets, and a copy-ready complaint summary.
+              A citizen grievance &amp; routing desk for Team InfinitIQ. Includes the <strong>CFPB Consumer Complaints 2024</strong> dataset, SQLite persistence (<code>nagarpulse.db</code>), free OpenStreetMap &amp; Open-Meteo APIs, live Ticket IDs, and an AI Voice Assistant that listens and speaks aloud.
             </p>
             <div class="hero-cta">
               <button type="button" class="btn btn-white" data-tab="submit">Submit a Grievance</button>
-              <button type="button" class="btn btn-glass" data-tab="track">Track Ticket</button>
+              <button type="button" class="btn btn-glass" id="homeLoadCfpbBtn">Import CFPB 2024 Records</button>
               <button type="button" class="btn btn-glass" id="focusVoiceBtn">Speak to AI Voice</button>
             </div>
           </div>
 
           <div class="hero-preview">
             <div class="preview-head">
-              <strong>Live Triage Snapshot</strong>
-              <span class="live-chip">ACTIVE</span>
+              <strong>Live Open Civic Context</strong>
+              <span class="live-chip" id="liveWeatherBadge">OPEN-METEO</span>
             </div>
-            <p class="preview-quote">
-              “Urgent water supply pipeline leak near Ward 7 cross street causing low tap pressure since morning…”
+            <p class="preview-quote" id="liveWeatherSummary">
+              Fetching live weather &amp; wind context from Open-Meteo free API...
             </p>
             <div class="preview-row">
-              <span>Urgency: <strong>HIGH</strong></span>
-              <span>Target SLA: <strong>12–24 hrs</strong></span>
+              <span>Dataset: <strong>CFPB 2024 + Civic</strong></span>
+              <span>Store: <strong>SQLite / Local</strong></span>
             </div>
             <div class="meter"><div class="meter-bar"></div></div>
             <div class="preview-tags">
-              <span>Water Supply</span>
-              <span>Water Works Wing</span>
-              <span>Instant Brief</span>
+              <span>CFPB 2024</span>
+              <span>Nominatim Geo</span>
+              <span>Data.gov.in</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Quick Ticket Lookup -->
       <div class="card lookup-bar">
-        <div>
-          <strong class="accent-label">Quick Ticket Lookup</strong>
-          <p class="muted small mb-0">
-            Search sample IDs <code>PULSE-2026-01</code>, <code>PULSE-2026-02</code>, <code>PULSE-2026-03</code>, or any ticket you file.
-          </p>
+        <div class="lookup-info">
+          <strong class="accent-label">Active Ticket IDs (Click to Inspect)</strong>
+          <div class="quick-id-buttons" id="homeQuickIdChips"></div>
         </div>
         <form id="homeTrackForm" class="inline-search">
-          <input type="text" id="homeTrackInput" class="input" placeholder="Enter Ticket ID (e.g., PULSE-2026-01)" />
-          <button type="submit" class="btn btn-primary">Find Ticket</button>
+          <input type="text" id="homeTrackInput" class="input" placeholder="Enter Ticket ID (e.g., PULSE-2026-01 or CFPB-2024-001)" />
+          <button type="submit" class="btn btn-primary">Track Now</button>
         </form>
       </div>
 
-      <!-- Live Counters -->
       <div class="kpi-row">
         <div class="card kpi-box">
           <strong class="kpi-val" id="statTotal">0</strong>
@@ -107,54 +119,65 @@
         </div>
       </div>
 
-      <!-- Interactive AI Voice Assistant Hub -->
-      <div class="card voice-hub">
-        <div class="section-bar">
-          <div>
-            <h2 class="h2">AI Voice Assistant — Listens, Reads Aloud &amp; Submits Grievances</h2>
-            <p class="muted small mb-0">
-              Speak or type any civic question to hear a clear spoken answer, or click <strong>Submit as Grievance</strong> to file your spoken issue straight into the queue.
-            </p>
+      <div class="two-col mb-4">
+        <div class="card">
+          <div class="section-bar">
+            <div>
+              <h2 class="h2">Visual Grievance Breakdown</h2>
+              <p class="muted small mb-0">Live category &amp; urgency distribution across loaded records</p>
+            </div>
           </div>
-          <div class="btn-group">
-            <select id="voiceLangSelect" class="input select-sm" aria-label="Voice Language">
-              <option value="en-IN">English (en-IN)</option>
-              <option value="te-IN">Telugu (te-IN)</option>
-              <option value="hi-IN">Hindi (hi-IN)</option>
-            </select>
-            <button type="button" class="btn btn-sm btn-outline" id="readToggleBtn">Auto-Read: On</button>
-          </div>
+          <div id="categoryBars" class="bars-stack"></div>
+          <hr class="sep" />
+          <div class="urgency-bars-title">Urgency Mix</div>
+          <div id="urgencyBars" class="bars-stack"></div>
         </div>
 
-        <div class="chat-feed" id="voiceChatLog">
-          <div class="bubble bubble-ai">
-            <strong>AI Voice:</strong> Welcome! Ask which department handles water supply, streetlights, potholes, garbage, or ticket tracking—or speak your problem and click <strong>Submit as Grievance</strong>.
+        <div class="card voice-hub">
+          <div class="section-bar">
+            <div>
+              <h2 class="h2">AI Voice Assistant</h2>
+              <p class="muted small mb-0">Listens, reads replies aloud, clears doubts &amp; files grievances</p>
+            </div>
+            <div class="btn-group">
+              <select id="voiceLangSelect" class="input select-sm" aria-label="Voice Language">
+                <option value="en-IN">English</option>
+                <option value="te-IN">Telugu</option>
+                <option value="hi-IN">Hindi</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-outline" id="readToggleBtn">Auto-Read: On</button>
+            </div>
           </div>
-        </div>
 
-        <div class="chip-row">
-          <button type="button" class="chip" data-q="Which department handles broken streetlights and dark roads?">Streetlight Dept?</button>
-          <button type="button" class="chip" data-q="Water supply pipeline is leaking in Ward 7 since morning">Water Leak Help</button>
-          <button type="button" class="chip" data-q="How do I track my complaint ID?">How to Track?</button>
-          <button type="button" class="chip" data-q="నీళ్లు రావడం లేదు ఏ విభాగానికి ఫిర్యాదు చేయాలి?">Telugu Help</button>
-        </div>
+          <div class="chat-feed" id="voiceChatLog">
+            <div class="chat-bubble chat-ai">
+              <strong>AI Voice:</strong> Ask any civic question or speak your issue and click <strong>Submit as Grievance</strong> to save it with a new Ticket ID.
+            </div>
+          </div>
 
-        <form id="voiceHubForm" class="voice-form">
-          <input type="text" id="voiceHubInput" class="input" placeholder="Speak with mic or type your doubt / civic problem..." />
-          <button type="button" class="btn btn-sm btn-outline" id="voiceListenBtn">Listen</button>
-          <button type="submit" class="btn btn-sm btn-primary">Clear Doubt</button>
-          <button type="button" class="btn btn-sm btn-navy" id="voiceFileBtn">Submit as Grievance</button>
-        </form>
-        <div id="voiceStatusLine" class="muted small mt-2">Voice status: Ready to listen and read replies aloud.</div>
+          <div class="chip-row">
+            <button type="button" class="chip" data-q="Which department handles broken streetlights and dark roads?">Streetlight Dept?</button>
+            <button type="button" class="chip" data-q="Water supply pipeline is leaking in Ward 7 since morning">Water Leak Help</button>
+            <button type="button" class="chip" data-q="How do I track complaint PULSE-2026-01?">Track Ticket</button>
+            <button type="button" class="chip" data-q="నీళ్లు రావడం లేదు ఏ విభాగానికి ఫిర్యాదు చేయాలి?">Telugu Help</button>
+          </div>
+
+          <form id="voiceHubForm" class="voice-form">
+            <input type="text" id="voiceHubInput" class="input" placeholder="Speak or type doubt / civic problem..." />
+            <button type="button" class="btn btn-sm btn-outline" id="voiceListenBtn">Listen</button>
+            <button type="submit" class="btn btn-sm btn-primary">Ask AI</button>
+            <button type="button" class="btn btn-sm btn-navy" id="voiceFileBtn">Submit as Grievance</button>
+          </form>
+          <div id="voiceStatusLine" class="muted small mt-2">Voice status: Ready to listen and read replies aloud.</div>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== SUBMIT GRIEVANCE ==================== -->
     <section id="tab-submit" class="tab-view">
       <div class="section-bar">
         <div>
           <h2 class="h2">Submit &amp; Route Citizen Grievance</h2>
-          <p class="muted small">Speak or enter a problem, inspect automatic routing, copy the summary, and save.</p>
+          <p class="muted small">Verify location via OpenStreetMap Nominatim, classify routing, and save.</p>
         </div>
         <div class="btn-group">
           <button type="button" class="btn btn-sm btn-outline" id="readGuideBtn">Read Guide</button>
@@ -172,7 +195,11 @@
               </div>
               <div class="field">
                 <label for="locationField">Ward / Area / Landmark</label>
-                <input type="text" id="locationField" class="input" placeholder="e.g., Ward 14, Nehru Nagar Main Road" />
+                <div class="inline-geo">
+                  <input type="text" id="locationField" class="input" placeholder="e.g., Ward 14, Kurnool" />
+                  <button type="button" id="geoLookupBtn" class="btn btn-xs btn-outline">Verify Map</button>
+                </div>
+                <div id="geoResultText" class="muted small mt-1"></div>
               </div>
             </div>
 
@@ -180,7 +207,7 @@
               <div class="field">
                 <label for="urgencySelect">Urgency Level</label>
                 <select id="urgencySelect" class="input">
-                  <option value="auto" selected>Auto-Detect (Smart Keyword Rules)</option>
+                  <option value="auto" selected>Auto-Detect (Keyword Rules)</option>
                   <option value="High">High Urgency</option>
                   <option value="Medium">Medium Urgency</option>
                   <option value="Low">Low Urgency</option>
@@ -218,7 +245,7 @@
           <div>
             <div class="presets-head">
               <strong>Quick Sample Civic Issues</strong>
-              <span class="muted small">Tap any sample to populate &amp; test</span>
+              <span class="muted small">Tap any sample to test</span>
             </div>
             <div class="presets-grid">
               <button type="button" class="preset-btn" data-preset="streetlight">
@@ -245,19 +272,27 @@
           <div class="section-bar">
             <div>
               <h3 class="h3">Routing &amp; Complaint Summary</h3>
-              <p class="muted small mb-0">Category, urgency, civic wing &amp; copyable brief</p>
+              <p class="muted small mb-0">Ticket ID, category, urgency &amp; copyable brief</p>
             </div>
             <span id="draftStatusBadge" class="badge badge-draft">Draft Ready</span>
           </div>
 
           <div class="triage-boxes">
             <div class="triage-box">
-              <span class="triage-lbl">Detected Category</span>
+              <span class="triage-lbl">Ticket / Track ID</span>
+              <strong id="outTicketId">PULSE-2026-01</strong>
+            </div>
+            <div class="triage-box">
+              <span class="triage-lbl">Category</span>
               <strong id="outCategory">General Civic</strong>
             </div>
             <div class="triage-box">
               <span class="triage-lbl">Urgency</span>
               <span id="outUrgency" class="badge badge-med">Medium</span>
+            </div>
+            <div class="triage-box">
+              <span class="triage-lbl">Target SLA</span>
+              <strong id="outSlaShort">48–72 hrs</strong>
             </div>
             <div class="triage-box triage-wide">
               <span class="triage-lbl">Responsible Municipal Department</span>
@@ -281,30 +316,33 @@
       </div>
     </section>
 
-    <!-- ==================== TRACK & FILTER ==================== -->
     <section id="tab-track" class="tab-view">
       <div class="section-bar">
         <div>
           <h2 class="h2">Track Ticket &amp; Saved Grievances</h2>
-          <p class="muted small">Look up any Ticket ID or filter saved grievances by category pills.</p>
+          <p class="muted small">Click any active Ticket ID chip, import CFPB 2024 rows, or filter by category.</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" data-tab="submit">+ New Grievance</button>
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm btn-outline" id="trackLoadCfpbBtn">Load CFPB 2024 Data</button>
+          <button type="button" class="btn btn-sm btn-primary" data-tab="submit">+ New Grievance</button>
+        </div>
       </div>
 
       <div class="card mb-4">
+        <div class="quick-id-buttons mb-3" id="trackQuickIdChips"></div>
         <form id="trackSearchForm" class="inline-search">
-          <input type="text" id="trackSearchInput" class="input" placeholder="Search by Ticket ID (e.g., PULSE-2026-01) or keyword..." />
+          <input type="text" id="trackSearchInput" class="input" placeholder="Search by Ticket ID (e.g., PULSE-2026-01 or CFPB-2024-001)..." />
           <button type="submit" class="btn btn-primary">Lookup</button>
           <button type="button" id="resetSearchBtn" class="btn btn-outline">Show All</button>
         </form>
-        <div id="ticketMatchBox" class="mt-3 hidden"></div>
+        <div id="ticketMatchBox" class="mt-3"></div>
       </div>
 
       <div class="card">
         <div class="section-bar">
           <div>
-            <h3 class="h3">Saved Citizen Grievances (LocalStorage)</h3>
-            <p class="muted small mb-0">Filter by category pills or Load, Route, Copy, or Delete items.</p>
+            <h3 class="h3">Stored Grievances &amp; Dataset Records</h3>
+            <p class="muted small mb-0">Synced with SQLite API (<code>/api/grievances</code>) when running <code>python server.py</code>, with LocalStorage backup.</p>
           </div>
           <div class="btn-group">
             <button type="button" id="seedBtn" class="btn btn-xs btn-outline">Seed Sample Cases</button>
@@ -325,53 +363,123 @@
       </div>
     </section>
 
-    <!-- ==================== CIVIC WINGS ==================== -->
     <section id="tab-departments" class="tab-view">
       <div class="section-bar">
         <div>
-          <h2 class="h2">Municipal Departments &amp; Routing Rules</h2>
-          <p class="muted small">Keyword classification rules and response SLAs for the Citizens track.</p>
+          <h2 class="h2">Municipal Wings, SQL Schema &amp; Integrated Datasets</h2>
+          <p class="muted small">Includes CFPB Consumer Complaints 2024, SQLite schema, REST endpoints, and free open APIs.</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" data-tab="submit">Test in Form</button>
+        <button type="button" class="btn btn-sm btn-primary" data-tab="submit">Test Routing</button>
       </div>
 
-      <div class="wings-grid">
+      <div class="wings-grid mb-4">
         <div class="card wing-card">
           <h3>Municipal Electrical &amp; Streetlight Wing</h3>
-          <p class="muted small">Handles non-working streetlamps, dark intersections, flickering poles, power outages, and exposed electrical wires.</p>
+          <p class="muted small">Non-working streetlamps, dark streets, flickering poles, power cuts, and exposed wires.</p>
           <div class="wing-kw"><strong>Keywords:</strong> streetlight, lamp, pole, dark, power, electric, wire</div>
           <div class="wing-sla">Target SLA: 24–48 hours</div>
         </div>
 
         <div class="card wing-card">
           <h3>Municipal Water Works &amp; Supply Wing</h3>
-          <p class="muted small">Handles burst water pipelines, drinking water leaks, low pressure, and supply shortages.</p>
+          <p class="muted small">Burst pipelines, drinking water leaks, low pressure, and supply shortages.</p>
           <div class="wing-kw"><strong>Keywords:</strong> water, pipe, pipeline, leak, tap, borewell, pressure</div>
           <div class="wing-sla">Target SLA: 12–24 hours</div>
         </div>
 
         <div class="card wing-card">
           <h3>Municipal Engineering &amp; Roads Wing</h3>
-          <p class="muted small">Handles deep potholes, damaged carriageways, open manholes, and street waterlogging.</p>
+          <p class="muted small">Road potholes, damaged lanes, open manholes, and street waterlogging.</p>
           <div class="wing-kw"><strong>Keywords:</strong> pothole, road, street, asphalt, manhole, waterlogging, drain</div>
           <div class="wing-sla">Target SLA: 48–72 hours</div>
         </div>
 
         <div class="card wing-card">
           <h3>Solid Waste &amp; Sanitation Wing</h3>
-          <p class="muted small">Handles missed garbage collection, overflowing bins, foul odor, and sanitation clearance.</p>
+          <p class="muted small">Missed garbage collection, overflowing bins, foul odor, and sanitation clearance.</p>
           <div class="wing-kw"><strong>Keywords:</strong> garbage, waste, trash, bin, sanitation, sewage, odor</div>
           <div class="wing-sla">Target SLA: Within 24 hours</div>
         </div>
       </div>
+
+      <div class="card mb-4">
+        <div class="section-bar">
+          <div>
+            <h3 class="h3">SQLite Database &amp; REST API Endpoints</h3>
+            <p class="muted small mb-0">Run <code>python server.py</code> to activate <code>nagarpulse.db</code> and local REST endpoints.</p>
+          </div>
+          <button type="button" class="btn btn-xs btn-outline" id="copySqlBtn">Copy SQL Schema</button>
+        </div>
+        <div id="sqlCopyNotice" class="notice notice-ok hidden">SQL schema copied to clipboard!</div>
+
+        <div class="api-endpoints-grid mb-3">
+          <div class="endpoint-box"><code>GET /api/grievances</code> — Fetch all SQLite tickets</div>
+          <div class="endpoint-box"><code>POST /api/grievances</code> — Insert ticket into SQLite</div>
+          <div class="endpoint-box"><code>GET /api/cfpb</code> — Load CFPB 2024 dataset payload</div>
+          <div class="endpoint-box"><code>PATCH /api/grievances/&lt;id&gt;</code> — Toggle Routed status</div>
+        </div>
+
+        <textarea id="sqlSchemaView" rows="8" class="input mono" readonly>CREATE TABLE IF NOT EXISTS grievances (
+    id TEXT PRIMARY KEY,
+    reporter_name TEXT NOT NULL,
+    location TEXT NOT NULL,
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    urgency TEXT NOT NULL,
+    department TEXT NOT NULL,
+    sla TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Draft Ready',
+    created_at TEXT NOT NULL
+);</textarea>
+      </div>
+
+      <div class="card">
+        <div class="section-bar">
+          <div>
+            <h3 class="h3">Integrated Datasets &amp; Free Open Civic Resources</h3>
+            <p class="muted small mb-0">Loaded directly into the portal or linked as free open public data sources.</p>
+          </div>
+          <button type="button" class="btn btn-xs btn-outline" id="copyOpenSourcesBtn">Copy Resource Links</button>
+        </div>
+        <div id="openSourcesNotice" class="notice notice-ok hidden">Open civic resource links copied!</div>
+
+        <div class="resource-grid">
+          <div class="resource-tile">
+            <span class="tag tag-routed">Integrated Dataset (cfpb_dataset.json)</span>
+            <strong>CFPB Consumer Complaints 2024</strong>
+            <p class="muted small">Loaded from your uploaded <code>CFPB_Consumer_Complaints_2024.csv</code> (<span id="cfpbTotalCount">loaded</span> rows) into the grievance triage queue.</p>
+            <a href="https://www.consumerfinance.gov/data-research/consumer-complaints/" target="_blank" rel="noopener noreferrer" class="res-link">Consumer Complaint Database</a>
+          </div>
+
+          <div class="resource-tile">
+            <span class="tag tag-routed">Live Free API (Active)</span>
+            <strong>OpenStreetMap Nominatim Geocoding API</strong>
+            <p class="muted small">Used by the "Verify Map" button on Submit Grievance to check location coordinates without an API key.</p>
+            <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer" class="res-link">https://nominatim.openstreetmap.org/</a>
+          </div>
+
+          <div class="resource-tile">
+            <span class="tag tag-routed">Live Free API (Active)</span>
+            <strong>Open-Meteo Weather &amp; Rainfall API</strong>
+            <p class="muted small">Used on the Home dashboard for live temperature and wind context without an API key.</p>
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="res-link">https://open-meteo.com/</a>
+          </div>
+
+          <div class="resource-tile">
+            <span class="tag tag-routed">Open Data Portals</span>
+            <strong>Data.gov.in &amp; NYC 311 Open Data</strong>
+            <p class="muted small">Free government datasets across urban civic issues, public infrastructure, and service requests.</p>
+            <a href="https://data.gov.in/" target="_blank" rel="noopener noreferrer" class="res-link">https://data.gov.in/</a>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== DISPATCH QUEUE ==================== -->
     <section id="tab-queue" class="tab-view">
       <div class="section-bar">
         <div>
           <h2 class="h2">Department Dispatch Queue</h2>
-          <p class="muted small">Review all logged grievances, toggle Routed status, and copy summaries.</p>
+          <p class="muted small">Review all logged Ticket IDs, toggle Routed status, and copy summaries.</p>
         </div>
         <button type="button" id="copyAllBtn" class="btn btn-sm btn-primary">Copy All Summaries</button>
       </div>
@@ -398,7 +506,7 @@
 
   <footer class="footer">
     <div class="container">
-      <strong>Team InfinitIQ</strong> · Bolo &amp; Build 2026 (Citizens Track) · Standalone browser portal with zero external dependencies.
+      <strong>Team InfinitIQ</strong> · Bolo &amp; Build 2026 (Citizens Track) · CFPB 2024 Dataset + SQLite + Free Open APIs.
     </div>
   </footer>
 

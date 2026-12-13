@@ -1,31 +1,47 @@
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "infinitiq_nagarpulse_clean_v3";
-  var THEME_KEY = "infinitiq_nagarpulse_theme_v3";
+  var STORAGE_KEY = "infinitiq_nagarpulse_cfpb_sqlite_v8";
+  var THEME_KEY = "infinitiq_nagarpulse_theme_v8";
 
   var SAMPLES = {
     streetlight: {
-      location: "Ward 14, Nehru Nagar Main Junction",
+      location: "Ward 14, Nehru Nagar Main Junction, Kurnool",
       urgency: "auto",
       text: "Two streetlights near Ward 14 main junction have been flickering and completely dark for three nights, creating an urgent safety hazard for commuters and students at night."
     },
     water: {
-      location: "Ward 7, Gandhi Bazaar Cross Street",
+      location: "Ward 7, Gandhi Bazaar Cross Street, Kurnool",
       urgency: "auto",
       text: "There is an urgent water supply pipeline leak on Gandhi Bazaar Cross Street wasting clean drinking water and causing low water pressure in nearby homes since morning."
     },
     road: {
-      location: "Ward 22, Station Approach Road",
+      location: "Ward 22, Station Approach Road, Kurnool",
       urgency: "auto",
       text: "Deep road potholes and rainwater waterlogging on Station Approach Road are slowing traffic and causing two-wheeler skids near the bus stop."
     },
     garbage: {
-      location: "Ward 11, Market Lane Behind Vegetable Yard",
+      location: "Ward 11, Market Lane Behind Vegetable Yard, Kurnool",
       urgency: "auto",
       text: "Household garbage collection has been missed for four days behind the vegetable market, leading to overflowing bins and foul odor."
     }
   };
+
+  var CATEGORIES = [
+    "Streetlights & Power",
+    "Water Supply",
+    "Roads & Drainage",
+    "Sanitation & Waste",
+    "General Civic"
+  ];
+
+  var OPEN_RESOURCES_TEXT = [
+    "CFPB Consumer Complaints 2024: https://www.consumerfinance.gov/data-research/consumer-complaints/",
+    "OpenStreetMap Nominatim Geocoding API: https://nominatim.openstreetmap.org/",
+    "Open-Meteo Weather & Rainfall API: https://open-meteo.com/",
+    "Data.gov.in (India Open Government Data): https://data.gov.in/",
+    "NYC 311 Service Requests Open Data: https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9"
+  ].join("\n");
 
   function seedRecords() {
     var stamp = new Date().toLocaleString([], {
@@ -44,6 +60,7 @@
         urgency: "High",
         department: "Municipal Electrical & Streetlight Wing",
         sla: "Target SLA: Within 24-48 hours",
+        slaShort: "24-48 hrs",
         status: "Routed",
         timestamp: stamp
       },
@@ -56,6 +73,7 @@
         urgency: "High",
         department: "Municipal Water Works & Supply Wing",
         sla: "Target SLA: Within 12-24 hours",
+        slaShort: "12-24 hrs",
         status: "Routed",
         timestamp: stamp
       },
@@ -68,13 +86,14 @@
         urgency: "Medium",
         department: "Municipal Engineering & Roads Wing",
         sla: "Target SLA: Within 48-72 hours",
+        slaShort: "48-72 hrs",
         status: "Draft Ready",
         timestamp: stamp
       }
     ];
   }
 
-  function readStore() {
+  function readLocalStore() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -83,14 +102,147 @@
       }
     } catch (e) {}
     var seeded = seedRecords();
-    writeStore(seeded);
+    writeLocalStore(seeded);
     return seeded;
   }
 
-  function writeStore(data) {
+  function writeLocalStore(data) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (e) {}
+  }
+
+  var backendConnected = false;
+  var storageModeBadge = document.getElementById("storageModeBadge");
+  var cfpbPayloadCache = null;
+
+  function setStorageBadge(isSql) {
+    backendConnected = isSql;
+    if (!storageModeBadge) return;
+    storageModeBadge.textContent = isSql
+      ? "DB: SQLite API Connected (nagarpulse.db)"
+      : "DB: LocalStorage + CFPB Ready";
+  }
+
+  function loadCfpbJson() {
+    if (cfpbPayloadCache) return Promise.resolve(cfpbPayloadCache);
+    return fetch("cfpb_dataset.json")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        cfpbPayloadCache = d;
+        var countSpan = document.getElementById("cfpbTotalCount");
+        if (countSpan && d && typeof d.totalRows === "number") {
+          countSpan.textContent = String(d.totalRows);
+        }
+        return d;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function importCfpbIntoRecords() {
+    loadCfpbJson().then(function (d) {
+      if (!d || !Array.isArray(d.samples) || d.samples.length === 0) return;
+      var stamp = new Date().toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      var existingIds = {};
+      for (var i = 0; i < records.length; i += 1) {
+        existingIds[records[i].id] = true;
+      }
+      var added = 0;
+      for (var j = 0; j < Math.min(8, d.samples.length); j += 1) {
+        var s = d.samples[j];
+        if (existingIds[s.id]) continue;
+        var info = classifyIssue(s.text + " " + s.issue + " " + s.product, s.location, "auto");
+        var item = {
+          id: s.id,
+          reporterName: s.reporterName,
+          location: s.location,
+          text: s.text,
+          category: info.category,
+          urgency: info.urgency,
+          department: info.department,
+          sla: info.sla,
+          slaShort: info.slaShort,
+          status: "Routed",
+          timestamp: stamp
+        };
+        records.push(item);
+        added += 1;
+        if (backendConnected) {
+          fetch("/api/grievances", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          }).catch(function () {});
+        }
+      }
+      writeLocalStore(records);
+      renderAll();
+      if (records.length > 0) setActiveTicket(records[0].id, true);
+      if (voiceStatusLine) {
+        voiceStatusLine.textContent =
+          "Imported " + added + " CFPB 2024 dataset records (total " + d.totalRows + " rows in CFPB_Consumer_Complaints_2024.csv).";
+      }
+    });
+  }
+
+  function syncFromBackend() {
+    if (window.location.protocol === "file:") {
+      setStorageBadge(false);
+      return Promise.resolve(false);
+    }
+    return fetch("/api/grievances")
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("API unavailable");
+        return resp.json();
+      })
+      .then(function (rows) {
+        if (Array.isArray(rows)) {
+          records = rows.map(function (r) {
+            r.slaShort = r.slaShort || (r.sla && r.sla.indexOf("12") !== -1 ? "12-24 hrs" : r.sla && r.sla.indexOf("24-48") !== -1 ? "24-48 hrs" : r.sla && r.sla.indexOf("Within 24") !== -1 ? "Within 24 hrs" : "48-72 hrs");
+            return r;
+          });
+          writeLocalStore(records);
+          setStorageBadge(true);
+          if (records.length > 0 && !getRecordById(activeTicketId)) {
+            activeTicketId = records[0].id;
+          }
+          renderAll();
+          showTicketMatch(activeTicketId);
+          return true;
+        }
+        return false;
+      })
+      .catch(function () {
+        setStorageBadge(false);
+        return false;
+      });
+  }
+
+  function fetchLiveOpenWeather() {
+    var badge = document.getElementById("liveWeatherBadge");
+    var summary = document.getElementById("liveWeatherSummary");
+    if (!summary) return;
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=15.8281&longitude=78.0373&current_weather=true")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.current_weather) {
+          var cw = d.current_weather;
+          if (badge) badge.textContent = "LIVE API";
+          summary.textContent =
+            "Open-Meteo Live Feed (Kurnool): " + cw.temperature + "°C, Wind " + cw.windspeed + " km/h — paired with CFPB 2024 & civic routing.";
+        }
+      })
+      .catch(function () {
+        if (badge) badge.textContent = "OFFLINE";
+        summary.textContent = "CFPB 2024 dataset + SQLite & LocalStorage active offline; Open-Meteo ready when online.";
+      });
   }
 
   function classifyIssue(text, location, urgencyOverride) {
@@ -98,29 +250,34 @@
     var category = "General Civic";
     var department = "Municipal Citizen Facilitation Cell";
     var sla = "Target SLA: Within 48-72 hours";
+    var slaShort = "48-72 hrs";
 
-    if (/(streetlight|street light|lamp|pole|dark|flicker|power|electric|wire|transformer|outage)/i.test(combined)) {
+    if (/(streetlight|street light|lamp|pole|dark|flicker|power|electric|wire|transformer|outage|credit|bank|loan|mortgage|debt)/i.test(combined)) {
       category = "Streetlights & Power";
       department = "Municipal Electrical & Streetlight Wing";
       sla = "Target SLA: Within 24-48 hours";
+      slaShort = "24-48 hrs";
     } else if (/(water|pipe|pipeline|leak|leaking|supply|tap|borewell|drinking water|pressure|flood)/i.test(combined) && !/(pothole|road|highway|asphalt|pavement)/i.test(combined)) {
       category = "Water Supply";
       department = "Municipal Water Works & Supply Wing";
       sla = "Target SLA: Within 12-24 hours";
+      slaShort = "12-24 hrs";
     } else if (/(pothole|road|street|asphalt|pavement|manhole|waterlogging|drain|drainage)/i.test(combined)) {
       category = "Roads & Drainage";
       department = "Municipal Engineering & Roads Wing";
       sla = "Target SLA: Within 48-72 hours";
-    } else if (/(garbage|trash|waste|dump|bin|sanitation|sweeping|sewage|odor|smell|mosquito)/i.test(combined)) {
+      slaShort = "48-72 hrs";
+    } else if (/(garbage|trash|waste|dump|bin|sanitation|sweeping|sewage|odor|smell|mosquito|collection)/i.test(combined)) {
       category = "Sanitation & Waste";
       department = "Solid Waste & Sanitation Wing";
       sla = "Target SLA: Within 24 hours";
+      slaShort = "Within 24 hrs";
     }
 
     var urgency = "Medium";
     if (urgencyOverride && urgencyOverride !== "auto") {
       urgency = urgencyOverride;
-    } else if (/(urgent|emergency|danger|dangerous|hazard|accident|skid|burst|flood|spark|wire exposed|no water|unhealthy|overflow|immediately|critical)/i.test(combined)) {
+    } else if (/(urgent|emergency|danger|dangerous|hazard|accident|skid|burst|flood|spark|wire exposed|no water|unhealthy|overflow|immediately|critical|fraud|unauthorized)/i.test(combined)) {
       urgency = "High";
     } else if (/(minor|sometimes|occasionally|request|suggestion|repaint|faded|low)/i.test(combined)) {
       urgency = "Low";
@@ -130,7 +287,8 @@
       category: category,
       urgency: urgency,
       department: department,
-      sla: sla
+      sla: sla,
+      slaShort: slaShort
     };
   }
 
@@ -138,7 +296,7 @@
     return [
       "CITIZEN GRIEVANCE SUMMARY",
       "-------------------------",
-      "Ticket ID: " + (item.id || "DRAFT-PREVIEW"),
+      "Ticket ID: " + (item.id || "PULSE-2026-01"),
       "Track: Citizens (Bolo & Build 2026 - Team InfinitIQ)",
       "Status: " + (item.status || "Draft Ready"),
       "Category: " + item.category,
@@ -186,10 +344,11 @@
     if (done) done();
   }
 
-  var records = readStore();
+  var records = readLocalStore();
   var activeCategory = "All";
   var draftStatus = "Draft Ready";
   var autoRead = true;
+  var activeTicketId = records.length > 0 ? records[0].id : "PULSE-2026-01";
 
   var navList = document.getElementById("navList");
   var menuBtn = document.getElementById("menuBtn");
@@ -250,6 +409,80 @@
     });
   }
 
+  var activeIdBadge = document.getElementById("activeIdBadge");
+  var activeIdMeta = document.getElementById("activeIdMeta");
+  var outTicketIdEl = document.getElementById("outTicketId");
+  var homeTrackInputEl = document.getElementById("homeTrackInput");
+  var trackSearchInputEl = document.getElementById("trackSearchInput");
+
+  function getRecordById(id) {
+    if (!id) return null;
+    for (var i = 0; i < records.length; i += 1) {
+      if (records[i].id.toLowerCase() === id.toLowerCase()) return records[i];
+    }
+    return null;
+  }
+
+  function setActiveTicket(id, syncInputs) {
+    var rec = getRecordById(id) || (records.length > 0 ? records[0] : null);
+    activeTicketId = rec ? rec.id : (id || "PULSE-2026-01");
+    if (activeIdBadge) activeIdBadge.textContent = activeTicketId;
+    if (outTicketIdEl) outTicketIdEl.textContent = activeTicketId;
+    if (activeIdMeta) {
+      activeIdMeta.textContent = rec
+        ? (rec.category + " · " + rec.urgency + " · " + rec.status)
+        : "Ready to track or file";
+    }
+    if (syncInputs) {
+      if (homeTrackInputEl) homeTrackInputEl.value = activeTicketId;
+      if (trackSearchInputEl) trackSearchInputEl.value = activeTicketId;
+    }
+
+    var idChips = document.querySelectorAll("[data-lookup-id]");
+    for (var k = 0; k < idChips.length; k += 1) {
+      idChips[k].classList.toggle("active", idChips[k].getAttribute("data-lookup-id") === activeTicketId);
+    }
+  }
+
+  document.getElementById("copyActiveIdBtn").addEventListener("click", function () {
+    var btn = this;
+    copyClipboard(activeTicketId, function () {
+      var prev = btn.textContent;
+      btn.textContent = "Copied!";
+      window.setTimeout(function () {
+        btn.textContent = prev;
+      }, 1500);
+    });
+  });
+
+  document.getElementById("trackActiveIdBtn").addEventListener("click", function () {
+    if (trackSearchInputEl) trackSearchInputEl.value = activeTicketId;
+    openTab("track");
+    renderAll();
+    showTicketMatch(activeTicketId);
+  });
+
+  document.getElementById("cycleTicketBtn").addEventListener("click", function () {
+    if (records.length === 0) return;
+    var curIdx = 0;
+    for (var i = 0; i < records.length; i += 1) {
+      if (records[i].id === activeTicketId) {
+        curIdx = i;
+        break;
+      }
+    }
+    var nextItem = records[(curIdx + 1) % records.length];
+    setActiveTicket(nextItem.id, true);
+    showTicketMatch(nextItem.id);
+  });
+
+  var loadCfpbBtn = document.getElementById("loadCfpbBtn");
+  var homeLoadCfpbBtn = document.getElementById("homeLoadCfpbBtn");
+  var trackLoadCfpbBtn = document.getElementById("trackLoadCfpbBtn");
+  if (loadCfpbBtn) loadCfpbBtn.addEventListener("click", importCfpbIntoRecords);
+  if (homeLoadCfpbBtn) homeLoadCfpbBtn.addEventListener("click", importCfpbIntoRecords);
+  if (trackLoadCfpbBtn) trackLoadCfpbBtn.addEventListener("click", importCfpbIntoRecords);
+
   var grievanceForm = document.getElementById("grievanceForm");
   var citizenNameEl = document.getElementById("citizenName");
   var locationFieldEl = document.getElementById("locationField");
@@ -263,6 +496,7 @@
   var outUrgencyEl = document.getElementById("outUrgency");
   var outDepartmentEl = document.getElementById("outDepartment");
   var outSlaEl = document.getElementById("outSla");
+  var outSlaShortEl = document.getElementById("outSlaShort");
   var draftStatusBadge = document.getElementById("draftStatusBadge");
   var summaryOutputEl = document.getElementById("summaryOutput");
   var flipStatusBtn = document.getElementById("flipStatusBtn");
@@ -287,9 +521,11 @@
     charCountEl.textContent = txt.length + " character" + (txt.length === 1 ? "" : "s");
     var info = classifyIssue(txt, loc, urg);
 
+    if (outTicketIdEl) outTicketIdEl.textContent = activeTicketId;
     outCategoryEl.textContent = info.category;
     outDepartmentEl.textContent = info.department;
     outSlaEl.textContent = info.sla;
+    if (outSlaShortEl) outSlaShortEl.textContent = info.slaShort;
 
     outUrgencyEl.textContent = info.urgency;
     outUrgencyEl.className = "badge " + (info.urgency === "High" ? "badge-high" : info.urgency === "Low" ? "badge-low" : "badge-med");
@@ -299,7 +535,7 @@
     flipStatusBtn.textContent = draftStatus === "Routed" ? "Mark Draft" : "Mark Routed";
 
     summaryOutputEl.value = buildSummary({
-      id: "DRAFT-PREVIEW",
+      id: activeTicketId,
       text: txt,
       location: loc,
       category: info.category,
@@ -331,6 +567,7 @@
       urgency: info.urgency,
       department: info.department,
       sla: info.sla,
+      slaShort: info.slaShort,
       status: draftStatus,
       timestamp: new Date().toLocaleString([], {
         month: "short",
@@ -341,12 +578,95 @@
     };
 
     records.unshift(item);
-    writeStore(records);
+    writeLocalStore(records);
+    setActiveTicket(item.id, true);
     renderAll();
     summaryOutputEl.value = buildSummary(item);
     successAlertEl.textContent = "Saved ticket " + item.id + " under " + item.category + " (" + item.urgency + " urgency).";
     successAlertEl.classList.remove("hidden");
+
+    if (backendConnected) {
+      fetch("/api/grievances", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      }).catch(function () {});
+    }
+
     return item;
+  }
+
+  var geoLookupBtn = document.getElementById("geoLookupBtn");
+  var geoResultText = document.getElementById("geoResultText");
+  if (geoLookupBtn && geoResultText) {
+    geoLookupBtn.addEventListener("click", function () {
+      var q = locationFieldEl.value.trim() || "Kurnool";
+      geoResultText.textContent = "Checking OpenStreetMap Nominatim...";
+      fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (arr) {
+          if (Array.isArray(arr) && arr.length > 0) {
+            var hit = arr[0];
+            geoResultText.textContent = "Verified: " + hit.display_name.slice(0, 75) + " (" + Number(hit.lat).toFixed(4) + ", " + Number(hit.lon).toFixed(4) + ")";
+          } else {
+            geoResultText.textContent = "No exact OSM pin found—keeping your entered ward/landmark text.";
+          }
+        })
+        .catch(function () {
+          geoResultText.textContent = "Offline mode—keeping your entered ward/landmark text.";
+        });
+    });
+  }
+
+  function renderVisualBars() {
+    var catBarsEl = document.getElementById("categoryBars");
+    var urgBarsEl = document.getElementById("urgencyBars");
+    var total = records.length;
+
+    if (catBarsEl) {
+      catBarsEl.innerHTML = CATEGORIES.map(function (cat) {
+        var count = records.filter(function (r) { return r.category === cat; }).length;
+        var pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return (
+          '<div>' +
+            '<div class="bar-row-head"><span>' + esc(cat) + '</span><span>' + count + ' (' + pct + '%)</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    if (urgBarsEl) {
+      var levels = [
+        { label: "High", cls: "bar-fill-high" },
+        { label: "Medium", cls: "bar-fill-med" },
+        { label: "Low", cls: "bar-fill-low" }
+      ];
+      urgBarsEl.innerHTML = levels.map(function (lv) {
+        var cnt = records.filter(function (r) { return r.urgency === lv.label; }).length;
+        var p = total > 0 ? Math.round((cnt / total) * 100) : 0;
+        return (
+          '<div>' +
+            '<div class="bar-row-head"><span>' + esc(lv.label) + ' Urgency</span><span>' + cnt + ' (' + p + '%)</span></div>' +
+            '<div class="bar-track"><div class="bar-fill ' + lv.cls + '" style="width:' + p + '%"></div></div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+  }
+
+  function renderQuickIdChips() {
+    var homeChipsEl = document.getElementById("homeQuickIdChips");
+    var trackChipsEl = document.getElementById("trackQuickIdChips");
+    var html = records.length === 0
+      ? '<span class="muted small">No tickets yet. Click "Seed Sample Cases" or "Load CFPB 2024 Data".</span>'
+      : records.slice(0, 6).map(function (r) {
+          var isCur = r.id === activeTicketId;
+          return '<button type="button" class="id-chip ' + (isCur ? "active" : "") + '" data-lookup-id="' + esc(r.id) + '">' + esc(r.id) + '</button>';
+        }).join("");
+
+    if (homeChipsEl) homeChipsEl.innerHTML = html;
+    if (trackChipsEl) trackChipsEl.innerHTML = html;
   }
 
   function renderAll() {
@@ -355,7 +675,11 @@
     document.getElementById("statRouted").textContent = String(records.filter(function (r) { return r.status === "Routed"; }).length);
     document.getElementById("statDraft").textContent = String(records.filter(function (r) { return r.status !== "Routed"; }).length);
 
-    var searchQ = (document.getElementById("trackSearchInput").value || "").trim().toLowerCase();
+    renderVisualBars();
+    renderQuickIdChips();
+    setActiveTicket(activeTicketId, false);
+
+    var searchQ = (trackSearchInputEl ? trackSearchInputEl.value : "").trim().toLowerCase();
     var filtered = records.filter(function (item) {
       var catOk = activeCategory === "All" || item.category === activeCategory;
       var qOk = !searchQ ||
@@ -388,6 +712,7 @@
             '<div class="feed-foot">' +
               '<span><strong>Wing:</strong> ' + esc(item.department) + ' · <strong>Location:</strong> ' + esc(item.location) + '</span>' +
               '<div class="btn-group">' +
+                '<button type="button" class="btn btn-xs btn-outline" data-act="select" data-id="' + esc(item.id) + '">Set Active ID</button>' +
                 '<button type="button" class="btn btn-xs btn-outline" data-act="load" data-id="' + esc(item.id) + '">Load</button>' +
                 '<button type="button" class="btn btn-xs btn-outline" data-act="flip" data-id="' + esc(item.id) + '">' + (item.status === "Routed" ? "Draft" : "Route") + '</button>' +
                 '<button type="button" class="btn btn-xs btn-primary" data-act="copy" data-id="' + esc(item.id) + '">Copy</button>' +
@@ -450,6 +775,7 @@
     draftStatus = "Draft Ready";
     errorAlertEl.classList.add("hidden");
     successAlertEl.classList.add("hidden");
+    if (geoResultText) geoResultText.textContent = "";
     updatePreview();
   });
 
@@ -507,6 +833,16 @@
   });
 
   document.addEventListener("click", function (e) {
+    var chipLookup = e.target.closest("[data-lookup-id]");
+    if (chipLookup) {
+      var targetId = chipLookup.getAttribute("data-lookup-id");
+      setActiveTicket(targetId, true);
+      openTab("track");
+      renderAll();
+      showTicketMatch(targetId);
+      return;
+    }
+
     var btn = e.target.closest("[data-act]");
     if (!btn) return;
     var act = btn.getAttribute("data-act");
@@ -521,7 +857,11 @@
     if (idx === -1) return;
     var item = records[idx];
 
-    if (act === "load") {
+    if (act === "select") {
+      setActiveTicket(item.id, true);
+      showTicketMatch(item.id);
+    } else if (act === "load") {
+      setActiveTicket(item.id, false);
       citizenNameEl.value = item.reporterName || "";
       locationFieldEl.value = item.location === "Not specified" ? "" : item.location;
       grievanceTextEl.value = item.text;
@@ -530,8 +870,12 @@
       openTab("submit");
     } else if (act === "flip") {
       item.status = item.status === "Routed" ? "Draft Ready" : "Routed";
-      writeStore(records);
+      writeLocalStore(records);
       renderAll();
+      if (activeTicketId === item.id) setActiveTicket(item.id, false);
+      if (backendConnected) {
+        fetch("/api/grievances/" + encodeURIComponent(item.id), { method: "PATCH" }).catch(function () {});
+      }
     } else if (act === "copy") {
       copyClipboard(buildSummary(item), function () {
         flashNotice(document.getElementById("queueNotice"), "Copied summary for " + item.id + "!");
@@ -539,31 +883,55 @@
       });
     } else if (act === "remove") {
       records.splice(idx, 1);
-      writeStore(records);
+      writeLocalStore(records);
+      if (activeTicketId === id) {
+        activeTicketId = records.length > 0 ? records[0].id : "PULSE-2026-01";
+      }
       renderAll();
+      if (backendConnected) {
+        fetch("/api/grievances/" + encodeURIComponent(id), { method: "DELETE" }).catch(function () {});
+      }
     }
   });
 
   document.getElementById("seedBtn").addEventListener("click", function () {
     records = seedRecords().concat(records);
-    writeStore(records);
+    writeLocalStore(records);
     renderAll();
+    if (backendConnected) {
+      fetch("/api/grievances/seed", { method: "POST" }).then(syncFromBackend).catch(function () {});
+    }
   });
 
   document.getElementById("clearAllBtn").addEventListener("click", function () {
     records = [];
-    writeStore(records);
+    writeLocalStore(records);
     renderAll();
-    document.getElementById("ticketMatchBox").classList.add("hidden");
+    showTicketMatch("");
+    if (backendConnected) {
+      fetch("/api/grievances", { method: "DELETE" }).catch(function () {});
+    }
   });
 
   function showTicketMatch(raw) {
     var clean = (raw || "").trim();
     var box = document.getElementById("ticketMatchBox");
     if (!clean) {
-      box.classList.add("hidden");
+      if (records.length > 0) {
+        var first = records[0];
+        box.innerHTML =
+          '<div class="info-box mb-0">' +
+            '<strong>Active Ticket ID: ' + esc(first.id) + '</strong> · ' + esc(first.category) + ' · <strong>' + esc(first.urgency) + '</strong> · Status: <strong>' + esc(first.status) + '</strong><br />' +
+            '<strong>Department:</strong> ' + esc(first.department) + ' (' + esc(first.sla) + ')<br />' +
+            '<strong>Location:</strong> ' + esc(first.location) + '<br />' +
+            '<span>' + esc(first.text) + '</span>' +
+          '</div>';
+      } else {
+        box.innerHTML = '<div class="info-box mb-0">No tickets saved yet. Submit a grievance or click Seed Sample Cases.</div>';
+      }
       return;
     }
+
     var found = null;
     for (var i = 0; i < records.length; i += 1) {
       if (records[i].id.toLowerCase() === clean.toLowerCase() || records[i].id.toLowerCase().indexOf(clean.toLowerCase()) !== -1) {
@@ -571,13 +939,13 @@
         break;
       }
     }
-    box.classList.remove("hidden");
     if (!found) {
-      box.innerHTML = '<div class="notice notice-err mb-0">No ticket matched "' + esc(clean) + '". Showing matching rows below.</div>';
+      box.innerHTML = '<div class="notice notice-err mb-0">No ticket matched "' + esc(clean) + '". Click an active ID chip above or check the list below.</div>';
     } else {
+      setActiveTicket(found.id, false);
       box.innerHTML =
         '<div class="info-box mb-0">' +
-          '<strong>' + esc(found.id) + '</strong> · ' + esc(found.category) + ' · <strong>' + esc(found.urgency) + '</strong> · Status: <strong>' + esc(found.status) + '</strong><br />' +
+          '<strong>Ticket ID: ' + esc(found.id) + '</strong> · ' + esc(found.category) + ' · <strong>' + esc(found.urgency) + '</strong> · Status: <strong>' + esc(found.status) + '</strong><br />' +
           '<strong>Department:</strong> ' + esc(found.department) + ' (' + esc(found.sla) + ')<br />' +
           '<strong>Location:</strong> ' + esc(found.location) + '<br />' +
           '<span>' + esc(found.text) + '</span>' +
@@ -587,8 +955,8 @@
 
   document.getElementById("homeTrackForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var q = document.getElementById("homeTrackInput").value.trim();
-    document.getElementById("trackSearchInput").value = q;
+    var q = homeTrackInputEl.value.trim();
+    if (trackSearchInputEl) trackSearchInputEl.value = q;
     openTab("track");
     renderAll();
     showTicketMatch(q);
@@ -597,13 +965,13 @@
   document.getElementById("trackSearchForm").addEventListener("submit", function (e) {
     e.preventDefault();
     renderAll();
-    showTicketMatch(document.getElementById("trackSearchInput").value);
+    showTicketMatch(trackSearchInputEl ? trackSearchInputEl.value : "");
   });
 
   document.getElementById("resetSearchBtn").addEventListener("click", function () {
-    document.getElementById("trackSearchInput").value = "";
-    document.getElementById("ticketMatchBox").classList.add("hidden");
+    if (trackSearchInputEl) trackSearchInputEl.value = "";
     renderAll();
+    showTicketMatch("");
   });
 
   document.getElementById("copyAllBtn").addEventListener("click", function () {
@@ -614,7 +982,25 @@
     });
   });
 
-  // Speech Synthesis
+  var copySqlBtn = document.getElementById("copySqlBtn");
+  if (copySqlBtn) {
+    copySqlBtn.addEventListener("click", function () {
+      var sqlEl = document.getElementById("sqlSchemaView");
+      copyClipboard(sqlEl ? sqlEl.value : "", function () {
+        flashNotice(document.getElementById("sqlCopyNotice"), "SQL schema copied to clipboard!");
+      });
+    });
+  }
+
+  var copyOpenSourcesBtn = document.getElementById("copyOpenSourcesBtn");
+  if (copyOpenSourcesBtn) {
+    copyOpenSourcesBtn.addEventListener("click", function () {
+      copyClipboard(OPEN_RESOURCES_TEXT, function () {
+        flashNotice(document.getElementById("openSourcesNotice"), "Open civic resource links copied!");
+      });
+    });
+  }
+
   function speakOut(text, lang) {
     if (!autoRead) return;
     if (!("speechSynthesis" in window) || !text) return;
@@ -629,14 +1015,14 @@
   document.getElementById("readGuideBtn").addEventListener("click", function () {
     var prev = autoRead;
     autoRead = true;
-    speakOut("Enter or dictate your citizen grievance, choose a sample issue, inspect automatic routing, and click save.", "en-IN");
+    speakOut("Enter or dictate your citizen grievance, verify location on OpenStreetMap, inspect automatic routing, and click save.", "en-IN");
     autoRead = prev;
   });
 
   function answerVoiceQuery(query, lang) {
     var q = (query || "").toLowerCase();
-    var isTe = (lang && lang.indexOf("te") === 0) || /[ఀ-౿]/.test(query);
-    var isHi = (lang && lang.indexOf("hi") === 0) || /[ँ-ॿ]/.test(query);
+    var isTe = (lang && lang.indexOf("te") === 0) || /[\u0C00-\u0C7F]/.test(query);
+    var isHi = (lang && lang.indexOf("hi") === 0) || /[\u0900-\u097F]/.test(query);
 
     if (/(water|pipe|leak|tap|pressure|నీళ్లు|నీరు|పైపు|पानी|पाइप)/i.test(q)) {
       if (isTe) return "నీటి సరఫరా మరియు పైపు లీకేజీ ఫిర్యాదులు Municipal Water Works & Supply Wing కు వెళ్తాయి. Target SLA 12 నుండి 24 గంటలు.";
@@ -658,10 +1044,10 @@
       if (isHi) return "कचरा संग्रहण और स्वच्छता की शिकायतें Solid Waste & Sanitation Wing को जाती हैं।";
       return "Garbage pickup and sanitation issues route to the Solid Waste & Sanitation Wing within 24 hours.";
     }
-    if (/(track|ticket|pulse-2026|id|ట్రాక్|టికెట్|ट्रैक|टिकट)/i.test(q)) {
-      if (isTe) return "టికెట్ స్థితిని చూడటానికి Track & Filter ట్యాబ్ తెరిచి మీ Ticket ID నమోదు చేయండి.";
-      if (isHi) return "स्थिति देखने के लिए Track & Filter टैब खोलें और अपना Ticket ID दर्ज करें।";
-      return "Open the Track & Filter tab and enter your Ticket ID such as PULSE-2026-01 to view its status and routing.";
+    if (/(track|ticket|pulse-2026|cfpb|id|ట్రాక్|టికెట్|ट्रैक|टिकट)/i.test(q)) {
+      if (isTe) return "ప్రస్తుత యాక్టివ్ టికెట్ " + activeTicketId + ". Track & Filter ట్యాబ్ లో ఈ ID తో స్థితిని చూడవచ్చు.";
+      if (isHi) return "वर्तमान सक्रिय टिकट " + activeTicketId + " है। Track & Filter टैब में इसकी स्थिति देखें।";
+      return "The active ticket ID is " + activeTicketId + ". Open the Track & Filter tab to inspect its department routing and status.";
     }
 
     var classified = classifyIssue(query, "", "auto");
@@ -741,7 +1127,6 @@
     });
   }
 
-  // SpeechRecognition
   var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   function wireSpeechButton(btnEl, inputEl, idleLabel, onFinal) {
@@ -812,6 +1197,11 @@
     updatePreview();
   });
 
+  loadCfpbJson();
+  setActiveTicket(activeTicketId, true);
   updatePreview();
   renderAll();
+  showTicketMatch(activeTicketId);
+  syncFromBackend();
+  fetchLiveOpenWeather();
 })();

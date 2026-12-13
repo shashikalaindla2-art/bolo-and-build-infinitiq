@@ -1,0 +1,251 @@
+{
+  "datasetName": "CFPB Consumer Complaints 2024",
+  "totalRows": 500,
+  "columns": [
+    "date_received",
+    "product",
+    "subproduct",
+    "issue",
+    "subissue",
+    "consumer_complaint_narrative",
+    "company_public_response",
+    "company_name",
+    "state",
+    "zip_code",
+    "tags",
+    "consumer_consent_provided",
+    "submitted_via",
+    "date_sent_to_company",
+    "company_response_to_consumer",
+    "timely_response",
+    "consumer_disputed",
+    "complaint_id"
+  ],
+  "samples": [
+    {
+      "id": "CFPB-2024-001",
+      "reporterName": "ERC",
+      "location": "US (CFPB 2024 Dataset)",
+      "text": "Credit reporting, credit repair services, or other personal consumer reports complaint (Fraud or scam) logged in nan (ERC).",
+      "product": "Credit reporting, credit repair services, or other",
+      "issue": "Fraud or scam",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-002",
+      "reporterName": "ERC",
+      "location": "LA (CFPB 2024 Dataset)",
+      "text": "Credit reporting complaint (Incorrect information on credit report) logged in LA (ERC).",
+      "product": "Credit reporting",
+      "issue": "Incorrect information on credit report",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-003",
+      "reporterName": "ERC",
+      "location": "AL (CFPB 2024 Dataset)",
+      "text": "Credit reporting complaint (Incorrect information on credit report) logged in AL (ERC).",
+      "product": "Credit reporting",
+      "issue": "Incorrect information on credit report",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-004",
+      "reporterName": "ERC",
+      "location": "CO (CFPB 2024 Dataset)",
+      "text": "During my time as an employee for XXXX, I was encouraged to open a Dealer or Concession line as my business contact number. I successfully opened an account and paid monthly according to my contract. Unfortunately that phone was stolen/lost by a fellow employe",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-005",
+      "reporterName": "ERC",
+      "location": "KY (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Attempts to collect debt not owed) logged in KY (ERC).",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-006",
+      "reporterName": "ERC",
+      "location": "DC (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in DC (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-007",
+      "reporterName": "ERC",
+      "location": "TX (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Attempts to collect debt not owed) logged in TX (ERC).",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-008",
+      "reporterName": "ERC",
+      "location": "GA (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Attempts to collect debt not owed) logged in GA (ERC).",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-009",
+      "reporterName": "ERC",
+      "location": "CA (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in CA (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-010",
+      "reporterName": "ERC",
+      "location": "CA (CFPB 2024 Dataset)",
+      "text": "I have been monitoring my credit weekly for 2 years now and have discovered that ERC, a third-party debt buyer, has reported a {$59.00} derogatory collection on my credit reports. I was never given any notice of the debt due ... never given a chance to dispute",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-011",
+      "reporterName": "ERC",
+      "location": "FL (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in FL (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-012",
+      "reporterName": "ERC",
+      "location": "KY (CFPB 2024 Dataset)",
+      "text": "I previously had phone service with XXXX XXXX. My bill was set up on auto-pay and was taken directly from my account each month. I switched phone carriers, which resulted in a final bill, which was paid automatically on XX/XX/XXXX. I have attached documentatio",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-013",
+      "reporterName": "ERC",
+      "location": "TX (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in TX (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-014",
+      "reporterName": "ERC",
+      "location": "GA (CFPB 2024 Dataset)",
+      "text": "Several debt collectors have called me on behalf of XXXX XXXX. The one that contacted me today was ERC. I already settled my debt with XXXX XXXX through XXXX on XX/XX/XXXX i the amount of {$180.00} which is 50 % of the total amount owed. I spoke to XXXX XXXX w",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-015",
+      "reporterName": "ERC",
+      "location": "TX (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Attempts to collect debt not owed) logged in TX (ERC).",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-016",
+      "reporterName": "ERC",
+      "location": "NY (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in NY (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-017",
+      "reporterName": "ERC",
+      "location": "CA (CFPB 2024 Dataset)",
+      "text": "On XX/XX/2020 I settled and paid a debt with Enhance recovery collection agency then requested that the account be removed from my credit report because Im trying to buy a house. My score dropped down 35 points because of this and Im still trying to recover fr",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-018",
+      "reporterName": "ERC",
+      "location": "IL (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in IL (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-019",
+      "reporterName": "ERC",
+      "location": "MD (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in MD (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-020",
+      "reporterName": "ERC",
+      "location": "CA (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in CA (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-021",
+      "reporterName": "ERC",
+      "location": "CA (CFPB 2024 Dataset)",
+      "text": "It is showing on my credit report that i owe money on XXXX when i already paid everything. Infact I still have an open account on XXXX for my internet swervice and home phone service. I have ask XXXX why is this Debt showing from this company and they have tol",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-022",
+      "reporterName": "ERC",
+      "location": "CA (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Attempts to collect debt not owed) logged in CA (ERC).",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-023",
+      "reporterName": "ERC",
+      "location": "KY (CFPB 2024 Dataset)",
+      "text": "Set up an payment agreement to pay and remove off of my credit report. Opened in XX/XX/XXXX closed beginning of XX/XX/XXXX.",
+      "product": "Debt collection",
+      "issue": "Attempts to collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-024",
+      "reporterName": "ERC",
+      "location": "TX (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in TX (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    },
+    {
+      "id": "CFPB-2024-025",
+      "reporterName": "ERC",
+      "location": "IL (CFPB 2024 Dataset)",
+      "text": "Debt collection complaint (Cont'd attempts collect debt not owed) logged in IL (ERC).",
+      "product": "Debt collection",
+      "issue": "Cont'd attempts collect debt not owed",
+      "sourceDataset": "CFPB_Consumer_Complaints_2024.csv"
+    }
+  ]
+}

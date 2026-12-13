@@ -1,3 +1,4 @@
+
 :root {
   --navy: #0f2342;
   --teal: #0d9488;
@@ -53,7 +54,6 @@ code {
   margin-inline: auto;
 }
 
-/* Header */
 .topbar {
   position: sticky;
   top: 0;
@@ -149,8 +149,62 @@ code {
   cursor: pointer;
 }
 
+.id-strip {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 0;
+}
+
+.id-strip-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.id-strip-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.id-pill-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.id-code-highlight {
+  background: rgba(13, 148, 136, 0.14);
+  color: var(--teal);
+  border: 1px solid rgba(13, 148, 136, 0.35);
+  padding: 2px 10px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+}
+
+.db-badge {
+  background: rgba(15, 35, 66, 0.08);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.id-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .main-wrap {
-  padding: 24px 0 60px;
+  padding: 22px 0 60px;
 }
 
 .tab-view {
@@ -173,12 +227,11 @@ code {
   }
 }
 
-/* Hero */
 .hero-card {
   background: var(--hero-grad);
   color: #ffffff;
   border-radius: 24px;
-  padding: 34px 28px;
+  padding: 32px 28px;
   margin-bottom: 20px;
   box-shadow: var(--shadow);
 }
@@ -208,7 +261,7 @@ code {
 
 .hero-card h1 {
   margin: 0 0 10px;
-  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  font-size: clamp(1.85rem, 3.6vw, 2.7rem);
   line-height: 1.12;
   font-weight: 800;
 }
@@ -216,7 +269,7 @@ code {
 .hero-lead {
   margin: 0 0 18px;
   color: rgba(255, 255, 255, 0.9);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
 }
 
 .hero-cta {
@@ -250,7 +303,7 @@ code {
 }
 
 .preview-quote {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   margin: 0 0 10px;
 }
 
@@ -284,13 +337,12 @@ code {
 .preview-tags span {
   background: rgba(255, 255, 255, 0.92);
   color: var(--navy);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
 }
 
-/* Cards & Stats */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -299,8 +351,16 @@ code {
   box-shadow: var(--shadow);
 }
 
+.mb-3 {
+  margin-bottom: 12px;
+}
+
 .mb-4 {
   margin-bottom: 18px;
+}
+
+.mt-1 {
+  margin-top: 4px;
 }
 
 .mt-2 {
@@ -334,7 +394,7 @@ code {
 .accent-label {
   color: var(--teal);
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 6px;
 }
 
 .lookup-bar {
@@ -344,6 +404,36 @@ code {
   gap: 16px;
   flex-wrap: wrap;
   margin-bottom: 20px;
+}
+
+.lookup-info {
+  flex: 1;
+  min-width: 240px;
+}
+
+.quick-id-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.id-chip {
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.id-chip.active,
+.id-chip:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
 }
 
 .inline-search {
@@ -357,6 +447,15 @@ code {
 .inline-search .input {
   flex: 1;
   min-width: 190px;
+}
+
+.inline-geo {
+  display: flex;
+  gap: 6px;
+}
+
+.inline-geo .input {
+  flex: 1;
 }
 
 .kpi-row {
@@ -393,7 +492,51 @@ code {
   font-weight: 600;
 }
 
-/* AI Voice Hub */
+.bars-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.bar-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), #14b8a6);
+  border-radius: 999px;
+}
+
+.bar-fill-high {
+  background: #dc2626;
+}
+
+.bar-fill-med {
+  background: #d97706;
+}
+
+.bar-fill-low {
+  background: #16a34a;
+}
+
+.urgency-bars-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
 .section-bar {
   display: flex;
   justify-content: space-between;
@@ -408,7 +551,7 @@ code {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px;
-  max-height: 230px;
+  max-height: 210px;
   overflow-y: auto;
   display: grid;
   gap: 8px;
@@ -460,19 +603,18 @@ code {
 
 .voice-form .input {
   flex: 1;
-  min-width: 180px;
+  min-width: 170px;
 }
 
-/* Typography, Buttons, Inputs */
 .h2 {
   margin: 0 0 3px;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 800;
 }
 
 .h3 {
   margin: 0 0 3px;
-  font-size: 1.12rem;
+  font-size: 1.1rem;
   font-weight: 800;
 }
 
@@ -587,10 +729,9 @@ code {
   font-size: 0.82rem;
 }
 
-/* Submit & Routing */
 .two-col {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.1fr 0.9fr;
   gap: 20px;
   align-items: start;
 }
@@ -775,7 +916,6 @@ code {
   color: #ffffff;
 }
 
-/* Filter Pills & Feed */
 .pill-bar {
   display: flex;
   flex-wrap: wrap;
@@ -839,16 +979,26 @@ code {
   color: var(--muted);
 }
 
-/* Civic Wings & Queue */
-.wings-grid {
+.wings-grid,
+.resource-grid,
+.api-endpoints-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 14px;
 }
 
-.wing-card h3 {
+.endpoint-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+}
+
+.wing-card h3,
+.resource-tile strong {
   margin: 0 0 6px;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
 .wing-kw {
@@ -861,6 +1011,28 @@ code {
   font-weight: 700;
   color: var(--teal);
   margin-top: 4px;
+}
+
+.resource-tile {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.res-link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--teal);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.res-link:hover {
+  text-decoration: underline;
 }
 
 .table-wrap {
@@ -891,7 +1063,9 @@ code {
 @media (max-width: 900px) {
   .hero-grid,
   .two-col,
-  .wings-grid {
+  .wings-grid,
+  .resource-grid,
+  .api-endpoints-grid {
     grid-template-columns: 1fr;
   }
 
